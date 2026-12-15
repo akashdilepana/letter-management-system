@@ -60,7 +60,7 @@ public class LetterService {
         long filtered = where.isEmpty() ? total : jdbc.queryForObject("SELECT COUNT(*)" + from + where, Long.class, searchArgs);
 
         String[] orderColumns = {"l.id", "l.letter_date", "l.letter_my_no", "recipient.name",
-            "l.subject", "sender.name", "l.reply_required", "l.id"};
+            "l.subject", "l.reply_letter_my_no", "sender.name", "l.reply_required", "l.id"};
         String orderBy = " ORDER BY l.id DESC";
         if (request.getOrder() != null && !request.getOrder().isEmpty()) {
             DataTableRequest.Order order = request.getOrder().get(0);
@@ -74,7 +74,7 @@ public class LetterService {
         int length = request.getLength() <= 0 ? 10 : Math.min(request.getLength(), 500);
         String sql = "SELECT l.id, CAST(l.id AS CHAR) AS sno, l.letter_date AS letter_date, "
                 + "recipient.name AS address_to, sender.name AS sent_by, l.subject, "
-                + "l.letter_my_no, IF(l.reply_required, 'Yes', 'No') AS reply, "
+                + "l.letter_my_no, l.reply_letter_my_no, IF(l.reply_required, 'Yes', 'No') AS reply, "
                 + "CASE WHEN l.reply_file_path IS NOT NULL THEN 'Replied' "
                 + "ELSE 'Not Replied' END AS reply_status"
                 + from + where + orderBy + " LIMIT ? OFFSET ?";
@@ -86,11 +86,12 @@ public class LetterService {
             LetterRow row = new LetterRow();
             row.setId(rs.getInt("id"));
             row.setSno(rs.getString("sno"));
-            row.setDate(rs.getDate("letter_date"));
+            row.setDate(sqlDateToString(rs.getDate("letter_date")));
             row.setAddressTo(rs.getString("address_to"));
             row.setSentBy(rs.getString("sent_by"));
             row.setSubject(rs.getString("subject"));
             row.setLetterMyNo(rs.getString("letter_my_no"));
+            row.setReplyMyNo(rs.getString("reply_letter_my_no"));
             row.setReply(rs.getString("reply"));
             row.setReplyStatus(rs.getString("reply_status"));
             return row;
@@ -106,7 +107,9 @@ public class LetterService {
 
     public Iterable<SlimSelectDTO> searchDivisions(String search) {
         String value = search == null ? "%" : "%" + search.trim() + "%";
-        return divisionLvlDesRepo.getIdAndName(value);
+        return jdbc.query("SELECT id AS value, name AS text FROM division_level_designation "
+                        + "WHERE name LIKE ? ORDER BY name LIMIT 20",
+                (rs, rowNum) -> new SlimSelectDTO(String.valueOf(rs.getInt("value")), rs.getString("text")), value);
     }
 
     public Iterable<SlimSelectDTO> searchUsers(String search) {
@@ -184,7 +187,7 @@ public class LetterService {
 
     public LetterDetails getLetterDetails(Integer id) {
         String sql = "SELECT l.id, CAST(l.id AS CHAR) AS sno, l.letter_date, l.document_date, "
-                + "l.letter_my_no, recipient.name AS address_to, sender.name AS sent_by, l.subject, "
+                + "l.letter_my_no, l.address_to_id, l.sent_by_id, recipient.name AS address_to, sender.name AS sent_by, l.subject, "
                 + "l.reply_required, l.reply_letter_my_no, l.reply_date, l.status, "
                 + "l.letter_file_path, l.reply_file_path "
                 + "FROM letters l JOIN top_level_designation recipient ON recipient.id=l.address_to_id "
@@ -193,15 +196,17 @@ public class LetterService {
             LetterDetails row = new LetterDetails();
             row.setId(rs.getInt("id"));
             row.setSno(rs.getString("sno"));
-            row.setReceivedDate(rs.getDate("letter_date"));
-            row.setDocumentDate(rs.getDate("document_date"));
+            row.setReceivedDate(sqlDateToString(rs.getDate("letter_date")));
+            row.setDocumentDate(sqlDateToString(rs.getDate("document_date")));
             row.setLetterMyNo(rs.getString("letter_my_no"));
             row.setAddressTo(rs.getString("address_to"));
+            row.setAddressToId(rs.getInt("address_to_id"));
             row.setSentBy(rs.getString("sent_by"));
+            row.setSentById(rs.getInt("sent_by_id"));
             row.setSubject(rs.getString("subject"));
             row.setReplyRequired(rs.getBoolean("reply_required"));
             row.setReplyLetterMyNo(rs.getString("reply_letter_my_no"));
-            row.setReplyDate(rs.getDate("reply_date"));
+            row.setReplyDate(sqlDateToString(rs.getDate("reply_date")));
             row.setStatus(rs.getString("status"));
             row.setLetterFileUrl("letter/letters/" + id + "/file/letter");
             if (rs.getString("reply_file_path") != null) {
@@ -209,10 +214,17 @@ public class LetterService {
             }
             return row;
         }, id);
-        details.setActionTakenBy(jdbc.query("SELECT d.name FROM letter_action_takers a "
-                        + "JOIN top_level_designation d ON d.id=a.designation_id WHERE a.letter_id=? ORDER BY d.name",
-                (rs, rowNum) -> rs.getString("name"), id));
+        List<SlimSelectDTO> actionOwners = jdbc.query("SELECT d.id AS value, d.name AS text FROM letter_action_takers a "
+                        + "JOIN division_level_designation d ON d.id=a.designation_id WHERE a.letter_id=? ORDER BY d.name",
+                (rs, rowNum) -> new SlimSelectDTO(String.valueOf(rs.getInt("value")), rs.getString("text")), id);
+        details.setActionTakenBy(actionOwners.stream().map(SlimSelectDTO::getText).toList());
+        details.setActionTakenByIds(actionOwners.stream().map(owner -> Integer.valueOf(owner.getValue())).toList());
+        details.setActionTakenByOptions(actionOwners);
         return details;
+    }
+
+    private String sqlDateToString(java.sql.Date date) {
+        return date == null ? null : date.toLocalDate().toString();
     }
 
     public Path getStoredFile(Integer letterId, String kind) {
@@ -254,7 +266,8 @@ public class LetterService {
                     + "reply_date, letter_file_path, reply_file_path, status, ent_by, mod_by) "
                             + "VALUES (CURRENT_DATE, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)",
                     addressToId, sentById, subject.trim(), letterMyNo.trim(), documentDate,
-                    replyRequired, blankToNull(replyLetterMyNo), replyRequired ? blankToNull(replyDate) : null,
+                    replyRequired, replyRequired ? blankToNull(replyLetterMyNo) : null,
+                    replyRequired ? blankToNull(replyDate) : null,
                     letterPath, replyPath, actorId, actorId);
             Integer letterId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Integer.class);
 
@@ -278,7 +291,7 @@ public class LetterService {
 
     @Transactional
     public void saveReply(Integer letterId, String replyLetterMyNo, String replyDate,
-                          MultipartFile replyFile) throws IOException {
+                          List<Integer> actionTakenBy, MultipartFile replyFile) throws IOException {
         if (replyLetterMyNo == null || replyLetterMyNo.isBlank()) {
             throw new IllegalArgumentException("Enter the reply letter number.");
         }
@@ -296,6 +309,12 @@ public class LetterService {
             if (updated == 0) {
                 throw new IllegalArgumentException("This letter does not need a reply or its reply has already been saved.");
             }
+            jdbc.update("DELETE FROM letter_action_takers WHERE letter_id=?", letterId);
+            if (actionTakenBy != null) {
+                for (Integer designationId : actionTakenBy.stream().filter(value -> value != null).distinct().toList()) {
+                    jdbc.update("INSERT INTO letter_action_takers (letter_id, designation_id) VALUES (?, ?)", letterId, designationId);
+                }
+            }
         } catch (RuntimeException | IOException e) {
             for (Path file : storedFiles) {
                 try {
@@ -306,6 +325,37 @@ public class LetterService {
             }
             throw e;
         }
+    }
+
+    @Transactional
+    public void saveReplyDecision(Integer letterId, boolean replyRequired, String replyLetterMyNo,
+                                  String replyDate, List<Integer> actionTakenBy,
+                                  MultipartFile replyFile) throws IOException {
+        if (replyRequired) {
+            if (replyLetterMyNo == null || replyLetterMyNo.isBlank()) {
+                throw new IllegalArgumentException("Enter the reply letter number.");
+            }
+            if (replyDate == null || replyDate.isBlank()) {
+                throw new IllegalArgumentException("Enter the reply letter date.");
+            }
+            if (replyFile == null || replyFile.isEmpty()) {
+                throw new IllegalArgumentException("Please upload the reply letter file.");
+            }
+            int markedRequired = jdbc.update("UPDATE letters SET reply_required=TRUE WHERE id=? AND reply_file_path IS NULL", letterId);
+            if (markedRequired == 0) {
+                throw new IllegalArgumentException("This letter is missing or its reply has already been saved.");
+            }
+            saveReply(letterId, replyLetterMyNo, replyDate, actionTakenBy, replyFile);
+            return;
+        }
+
+        int updated = jdbc.update("UPDATE letters SET reply_required=FALSE, reply_letter_my_no=NULL, "
+                        + "reply_date=NULL, mod_by=? WHERE id=? AND reply_file_path IS NULL",
+                auditorAware.getCurrentAuditor().orElse(null), letterId);
+        if (updated == 0) {
+            throw new IllegalArgumentException("This letter is missing or its reply has already been saved.");
+        }
+        jdbc.update("DELETE FROM letter_action_takers WHERE letter_id=?", letterId);
     }
 
     private String storeFile(MultipartFile file, List<Path> storedFiles) throws IOException {

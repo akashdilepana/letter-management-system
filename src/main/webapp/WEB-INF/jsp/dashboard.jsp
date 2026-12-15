@@ -3,7 +3,7 @@
 <html>
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-        <title>JSP Page</title>
+        <title>RDA - LMS</title>
         <%@include file="JSPF/header.jsp" %>
     </head>
 
@@ -96,8 +96,7 @@
                                                 </div>
                                                 <div class="row mb-3">
                                                     <div class="col-12 text-right">
-                                                        <a class="btn btn-outline-primary mr-2" href="<%=request.getContextPath()%>/letters">View Letters</a>
-                                                        <a class="btn btn-primary" href="<%=request.getContextPath()%>/letters?new=1">+ Add Letter</a>
+                                                        <a class="btn btn-primary" id="addLetterBtn" href="<%=request.getContextPath()%>/letters">+ Add Letter</a>
                                                     </div>
                                                 </div>
                                                 <div class="card">

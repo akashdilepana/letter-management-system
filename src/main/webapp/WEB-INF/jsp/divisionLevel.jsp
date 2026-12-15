@@ -124,6 +124,7 @@
                 "ordering": true,
                 "autoWidth": false,
                 "processing": true,
+                "searchHighlight": true,
                 "serverSide": true,
                 "order": [[0, "desc"]],
                 "searchHighlight": true,

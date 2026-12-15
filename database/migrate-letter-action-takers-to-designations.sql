@@ -8,4 +8,4 @@ ALTER TABLE `letter_action_takers`
 
 ALTER TABLE `letter_action_takers`
     ADD CONSTRAINT `fk_letter_action_takers_designation`
-        FOREIGN KEY (`designation_id`) REFERENCES `top_level_designation` (`id`);
+        FOREIGN KEY (`designation_id`) REFERENCES `division_level_designation` (`id`);

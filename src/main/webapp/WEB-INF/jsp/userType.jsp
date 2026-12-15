@@ -128,9 +128,9 @@
                     "ordering": true,
                     "autoWidth": false,
                     "processing": true,
+                    "searchHighlight": true,
                     "serverSide": true,
                     "order": [[0, "desc"]],
-                    "searchHighlight": true,
                     "searchDelay": 350,
                     "ajax": {
                         "url": "admin/userType",

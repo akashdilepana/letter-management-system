@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 @Repository 
 public interface TopLevelDesRepo extends CrudRepository <TopLevelDes, Integer>{
 
-    @Query("select `id` as `value`,`name` as `text` from `top_level_designation` where `name` like :search order by `name` limit 20")
+    @Query("select `id` as `value`,`name` as `text` from `top_level_designation` where `name` like :search and `status`='active' order by `name`")
     Iterable<SlimSelectDTO> getIdAndName(@Param("search") String search);
     
 }

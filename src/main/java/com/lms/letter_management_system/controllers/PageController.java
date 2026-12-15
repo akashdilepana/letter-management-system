@@ -14,6 +14,15 @@ import jakarta.servlet.http.HttpSession;
 
 @Controller 
 public class PageController {
+
+    @Autowired
+    PageService ser;
+
+    @GetMapping("/")
+    public String home() {
+        return "login";
+    }
+
    @GetMapping({"/index", "/rda/index"})
     public String index(HttpSession session) {
             return "dashboard";
@@ -23,9 +32,6 @@ public class PageController {
     public String login() {
         return "login";
     }
-
-    @Autowired
-    PageService ser;
 
     @GetMapping("/pages")
     @ResponseBody

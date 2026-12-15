@@ -1,4 +1,4 @@
--- Letter register tables. Run after `top_level_designation` is created.
+-- Letter register tables. Run after `top_level_designation` and `division_level_designation` are created.
 -- S/N is the generated `id` value; it increments automatically for every saved letter.
 CREATE TABLE IF NOT EXISTS `letters` (
     `id` INT NOT NULL AUTO_INCREMENT,
@@ -36,5 +36,5 @@ CREATE TABLE IF NOT EXISTS `letter_action_takers` (
     CONSTRAINT `fk_letter_action_takers_letter` FOREIGN KEY (`letter_id`)
         REFERENCES `letters` (`id`) ON DELETE CASCADE,
     CONSTRAINT `fk_letter_action_takers_designation` FOREIGN KEY (`designation_id`)
-        REFERENCES `top_level_designation` (`id`)
+        REFERENCES `division_level_designation` (`id`)
 );

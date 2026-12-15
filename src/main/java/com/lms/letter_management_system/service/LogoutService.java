@@ -9,8 +9,10 @@ public class LogoutService {
 
     public void logout(HttpSession session, HttpServletResponse resp) {
         try {
-            session.removeAttribute("uid");
-            resp.sendRedirect("login");
+            if (session != null) {
+                session.invalidate();
+            }
+            resp.sendRedirect(resp.encodeRedirectURL("login"));
         } catch (Exception e) {
         }
 

@@ -5,9 +5,9 @@
             <a class="mobile-menu" id="mobile-collapse" href="javascript:void(0)">
                 <i class="feather icon-menu"></i>
             </a>
-            <!-- <a href="index.html">
-                <img class="img-fluid" src="files/images/user.png" alt="fintrex DropInNet">
-            </a> -->
+            <a href="<%=request.getContextPath()%>/index">
+                <img class="img-fluid" src="files/images/logo.png" alt="RDA - letter management system" style="width: 200px; height: 50px;">
+            </a>
             <a class="mobile-options">
                 <i class="feather icon-more-horizontal"></i>
             </a>
@@ -15,13 +15,13 @@
         <div class="navbar-container container-fluid">
             <ul class="nav-left">
                 <li class="header-search">
-                    <div class="main-search morphsearch-search">
+                    <!-- <div class="main-search morphsearch-search">
                         <div class="input-group">
                             <span class="input-group-addon search-close"><i class="feather icon-x"></i></span>
                             <input type="text" class="form-control" id="searchBar">
                             <span class="input-group-addon search-btn"><i class="feather icon-search"></i></span>
                         </div>
-                    </div>
+                    </div> -->
                 </li>
                 <li>
                     <a href="javascript:void(0)" onclick="javascript:toggleFullScreen()">
@@ -31,9 +31,9 @@
             </ul>
             <%                //if (!Db.isLive) {
             %>
-            <ul class="nav-left">
-                <li>
-                    <h4 class="text-danger m-t-20"> **UAT** </h4>
+            <ul class="nav-left" style="position: absolute; left: 50%; top: 0; height: 100%; margin: 0; transform: translateX(-50%);">
+                <li style="height: 100%; display: flex; align-items: center; padding: 0;">
+                    <h4 class="text-danger" style="margin: 0;"> IS & NM - RDA Letter Management System</h4>
                     <!-- <i class='fas fa-comments' style='font-size:20px; margin-top: 18px;'></i> -->
                 </li>
             </ul>

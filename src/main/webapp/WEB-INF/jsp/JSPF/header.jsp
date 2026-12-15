@@ -6,7 +6,7 @@
 <meta name="description" content="#">
 <meta name="keywords" content="fintrex,fintrexfinance,finance,cms">
 <meta name="author" content="fintrexIT">
-<link rel="icon" href="files/images/favicon.ico" type="images/x-icon">
+<link rel="icon" href="files/images/favicon.png" type="images/x-icon">
 <link rel="stylesheet" type="text/css" href="files/bootstrap/css/bootstrap.min.css">
 <link rel="stylesheet" type="text/css" href="files/icon/themify-icons/themify-icons.css">
 <link rel="stylesheet" type="text/css" href="files/icon/font-awesome/css/font-awesome.min.css">

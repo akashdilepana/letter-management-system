@@ -91,8 +91,22 @@ public class LetterController {
             @PathVariable Integer id,
             @RequestParam String replyLetterMyNo,
             @RequestParam(required = false) String replyDate,
+            @RequestParam(required = false) List<Integer> actionTakenBy,
             @RequestParam MultipartFile replyFile) throws Exception {
-        letterService.saveReply(id, replyLetterMyNo, replyDate, replyFile);
+        letterService.saveReply(id, replyLetterMyNo, replyDate, actionTakenBy, replyFile);
         return new ResponseEntity<>(new CommonResponse("Reply letter saved successfully.", 200), HttpStatus.OK);
+    }
+
+    @PostMapping("/letters/{id}/reply-decision")
+    public ResponseEntity<CommonResponse> saveReplyDecision(
+            @PathVariable Integer id,
+            @RequestParam boolean replyRequired,
+            @RequestParam(required = false) String replyLetterMyNo,
+            @RequestParam(required = false) String replyDate,
+            @RequestParam(required = false) List<Integer> actionTakenBy,
+            @RequestParam(required = false) MultipartFile replyFile) throws Exception {
+        letterService.saveReplyDecision(id, replyRequired, replyLetterMyNo, replyDate, actionTakenBy, replyFile);
+        String message = replyRequired ? "Reply details saved successfully." : "Reply requirement updated successfully.";
+        return new ResponseEntity<>(new CommonResponse(message, 200), HttpStatus.OK);
     }
 }
