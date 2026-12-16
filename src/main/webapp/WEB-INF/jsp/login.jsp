@@ -1,18 +1,16 @@
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>HRMS</title>
+<html>RDA - LMS</title>
         <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600" rel="stylesheet">
         <link rel="stylesheet" type="text/css" href="files/bootstrap/css/bootstrap.min.css">
         <link rel="stylesheet" type="text/css" href="files/icon/feather/css/feather.css">
         <link rel="stylesheet" type="text/css" href="files/css/style_.css">
         <link rel="stylesheet" type="text/css" href="files/css/pages_.css">
         <link rel="stylesheet" type="text/css" href="files/css/waves.min.css">
-        <meta name="keywords" content="fintrex,fintrexfinance,finance,cms">
+        <meta name="keywords" content="RDA-IT,cms">
         <meta name="author" content="RDA-IT">
-        <link rel="icon" href="files/images/favicon.ico" type="images/x-icon">
+        <link rel="icon" href="files/images/favicon.png" type="images/x-icon">
     </head>
     <body class="" style="background-color: #42a5f5;">
         <%@include file="JSPF/loader.jsp" %>

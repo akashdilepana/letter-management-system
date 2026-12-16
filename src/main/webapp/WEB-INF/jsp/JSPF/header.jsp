@@ -4,8 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 <meta name="description" content="#">
-<meta name="keywords" content="fintrex,fintrexfinance,finance,cms">
-<meta name="author" content="fintrexIT">
+<meta name="keywords" content="RDA-IT,cms">
+<meta name="author" content="RDA-IT">
 <link rel="icon" href="files/images/favicon.png" type="images/x-icon">
 <link rel="stylesheet" type="text/css" href="files/bootstrap/css/bootstrap.min.css">
 <link rel="stylesheet" type="text/css" href="files/icon/themify-icons/themify-icons.css">
