@@ -1,7 +1,9 @@
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
-<html>RDA - LMS</title>
+<html>
+    <head>
+        <title>RDA - LMS</title>
         <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600" rel="stylesheet">
         <link rel="stylesheet" type="text/css" href="files/bootstrap/css/bootstrap.min.css">
         <link rel="stylesheet" type="text/css" href="files/icon/feather/css/feather.css">
