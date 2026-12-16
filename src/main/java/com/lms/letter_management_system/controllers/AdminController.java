@@ -168,33 +168,13 @@ public class AdminController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @PostMapping("/save`-user")
+    @PostMapping("/save-user")
     public ResponseEntity<CommonResponse> saveUser(@RequestParam String username, @RequestParam String name, @RequestParam Integer type,@RequestParam String email) throws Exception {
         service.saveUser(name, username, type,email);
         CommonResponse response = new CommonResponse("Success!", 200);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-//     @PostMapping("/save-salary")
-//     public ResponseEntity<CommonResponse> saveSalary(@RequestParam Integer basic, @RequestParam Integer allowance, @RequestParam Double total, @RequestParam Integer deduct, @RequestParam Double net, @RequestParam Integer emp) throws Exception {
-//         service.saveSalary(basic, allowance, total, deduct, net, emp);
-//         CommonResponse response = new CommonResponse("Success!", 200);
-//         return new ResponseEntity<>(response, HttpStatus.OK);
-//     }
-
-//     @PostMapping("/save-leave")
-//     public ResponseEntity<CommonResponse> saveleave(HttpSession session,@RequestParam String leaveYear, @RequestParam String leaveType, @RequestParam String from, @RequestParam String to, @RequestParam String comment, @RequestParam Integer emp) throws Exception {
-//         service.saveLeave(session,leaveYear, leaveType, from, to, comment, emp);
-//         CommonResponse response = new CommonResponse("Success!", 200);
-//         return new ResponseEntity<>(response, HttpStatus.OK);
-//     }
-
-//     @PostMapping("/update-salary")
-//     public ResponseEntity<CommonResponse> updateSalary(@RequestParam Integer basic, @RequestParam Integer allowance, @RequestParam Double total, @RequestParam Integer deduct, @RequestParam Double net, @RequestParam Integer emp) throws Exception {
-//         service.updateSalary(basic, allowance, total, deduct, net, emp);
-//         CommonResponse response = new CommonResponse("Success!", 200);
-//         return new ResponseEntity<>(response, HttpStatus.OK);
-//     }
     
     @PostMapping("/update-user")
     public ResponseEntity<CommonResponse> saveUser(@RequestParam Integer id, @RequestParam String username, @RequestParam String name, @RequestParam Integer type,@RequestParam String email) throws Exception {
@@ -231,23 +211,4 @@ public class AdminController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-//     @PostMapping("/search-dashboard")
-//     public Iterable<SlimSelectDTO> searchDashboard(@RequestParam String search) throws Exception {
-//         return service.getDashboard(search);
-//     }
-
-//     @PostMapping("/search-user-types")
-//     public Iterable<SlimSelectDTO> searchUserTypes(@RequestParam String search) throws Exception {
-//         return service.getUserTypeIdAndName(search);
-//     }
-    
-//     @PostMapping("/search-emp")
-//     public Iterable<SlimSelectDTO> searchEmp(@RequestParam String search) throws Exception {
-//         return service.getEmpIdAndName(search);
-//     }
-    
-//     @PostMapping("/search-user-designation")
-//     public Iterable<SlimSelectDTO> searchUserDesignation(@RequestParam String search) throws Exception {
-//         return service.getUserDesignationIdAndName(search);
-//     }
 }
