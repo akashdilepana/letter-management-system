@@ -3,8 +3,6 @@
 <script type="text/javascript" src="files/js/popper.min.js"></script>
 <script type="text/javascript" src="files/bootstrap/js/bootstrap.min.js"></script>
 <script type="text/javascript" src="files/js/jquery.slimscroll.js"></script>
-<script src="files/js/pcoded.min.js" type="text/javascript"></script>
-<script src="files/js/horizontal-layout.min.js" type="text/javascript"></script>
 <script src="files/js/jquery.mCustomScrollbar.concat.min.js" type="text/javascript"></script>
 <script type="text/javascript" src="files/js/script.js"></script>
 <script>
@@ -48,36 +46,52 @@
                         $('#navpages').append(l1_menu);
                     }
                 }
-                applyMenuStyles();
-                $('.pcoded-item').find('li').removeClass('active');
-                let spt = $(location).attr('pathname').toString().split("/");
-                $('a[href="' + spt[spt.length - 1] + $(location).attr('search') + '"]').parent().addClass('active');
-                $('a[href="' + spt[spt.length - 1] + $(location).attr('search') + '"]').parents('.pcoded-hasmenu').addClass('active');
-                $('a[href="' + spt[spt.length - 1] + $(location).attr('search') + '"]').parents('.pcoded-submenu').show();
-
-                $(function () {
-                    $('[data-toggle="tooltip"]').tooltip()
-                })
-                $('.theme-loader').fadeOut('slow', function () {
-                    $(this).remove();
-                });
+                initFrostSidebar();
+                finishPageBoot();
             })
             .catch((err) => {
                 console.log(err);
-                applyMenuStyles();
-                $('.pcoded-item').find('li').removeClass('active');
-                let spt = $(location).attr('pathname').toString().split("/");
-                $('a[href="' + spt[spt.length - 1] + $(location).attr('search') + '"]').parent().addClass('active');
-                $('a[href="' + spt[spt.length - 1] + $(location).attr('search') + '"]').parents('.pcoded-hasmenu').addClass('active');
-                $('a[href="' + spt[spt.length - 1] + $(location).attr('search') + '"]').parents('.pcoded-submenu').show();
-
-                $(function () {
-                    $('[data-toggle="tooltip"]').tooltip()
-                })
-                $('.theme-loader').fadeOut('slow', function () {
-                    $(this).remove();
-                });
+                initFrostSidebar();
+                finishPageBoot();
             });
+
+    function initFrostSidebar() {
+        $('.pcoded-item').find('li').removeClass('active open');
+        let spt = $(location).attr('pathname').toString().split("/");
+        let currentPage = spt[spt.length - 1] + $(location).attr('search');
+        let $matched = $('#navpages a[href="' + currentPage + '"]');
+
+        if ($matched.length === 0 && (currentPage === 'index' || currentPage === '')) {
+            $matched = $('#navpages a[href="index"], #navpages a[href="dashboard"]').first();
+        }
+
+        $matched.parent().addClass('active');
+        $matched.parents('.pcoded-hasmenu').addClass('active open');
+        $matched.parents('.pcoded-submenu').show();
+
+        $('#navpages').off('click', '.pcoded-hasmenu > a').on('click', '.pcoded-hasmenu > a', function (e) {
+            e.preventDefault();
+            let $li = $(this).parent('.pcoded-hasmenu');
+            let $sub = $li.children('.pcoded-submenu');
+            if ($li.hasClass('open')) {
+                $li.removeClass('open');
+                $sub.slideUp(180);
+            } else {
+                $li.siblings('.pcoded-hasmenu.open').removeClass('open').children('.pcoded-submenu').slideUp(180);
+                $li.addClass('open');
+                $sub.slideDown(200);
+            }
+        });
+    }
+
+    function finishPageBoot() {
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip();
+        });
+        $('.theme-loader').fadeOut('slow', function () {
+            $(this).remove();
+        });
+    }
 
     function createMenu(data, sub = false) {
         let a = document.createElement('a');
@@ -87,31 +101,30 @@
             $(a).attr('href', 'javascript:void(0)');
         }
 
-        if (data.icon) {
-            let span1 = document.createElement('span');
-            $(span1).addClass('pcoded-micon');
-            let icon = document.createElement('i');
-            let iconClass = String(data.icon).trim();
-            // Font Awesome 4 needs the base `fa` class in addition to names such as `fa-user`.
-            if (/^fa-[\w-]+$/.test(iconClass)) {
-                iconClass = 'fa ' + iconClass;
-            }
-            icon.className = iconClass;
-            span1.appendChild(icon);
-            $(a).append(span1);
+        let span1 = document.createElement('span');
+        $(span1).addClass('pcoded-micon');
+        let icon = document.createElement('i');
+        let iconClass = data.icon ? String(data.icon).trim() : 'feather icon-circle';
+        // Font Awesome 4 needs the base `fa` class in addition to names such as `fa-user`.
+        if (/^fa-[\w-]+$/.test(iconClass)) {
+            iconClass = 'fa ' + iconClass;
         }
+        icon.className = iconClass;
+        span1.appendChild(icon);
+        $(a).append(span1);
 
         let span2 = document.createElement('span');
         $(span2).addClass('pcoded-mtext');
-        $(span2).html(data.name)
+        $(span2).html(data.name);
         $(a).append(span2);
 
         let li = document.createElement('li');
 
         if (sub) {
             $(li).addClass('pcoded-hasmenu');
-            $(li).attr('dropdown-icon', 'style1');
-            $(li).attr('subitem-icon', 'style1');
+            let caret = document.createElement('span');
+            $(caret).addClass('frost-nav-caret').html('<i class="feather icon-chevron-right"></i>');
+            $(a).append(caret);
         }
         $(li).append(a);
         return li;
@@ -127,6 +140,31 @@
         $this.children(".div-loader").remove();
         $this.removeClass("div-load");
     }
+
+    // Mobile sidebar drawer controls
+    $('#frostMobileToggle').on('click', function () {
+        $('body').toggleClass('frost-sidebar-open');
+    });
+    $('#frostSidebarClose, #frostSidebarBackdrop').on('click', function () {
+        $('body').removeClass('frost-sidebar-open');
+    });
+
+    // Top search pill: live-filters active DataTable on table pages, or sidebar items elsewhere
+    $('#frostTopSearch').on('input', function () {
+        let q = $(this).val();
+        if ($.fn && $.fn.DataTable) {
+            let tables = $.fn.DataTable.tables({ api: true });
+            if (tables && tables.length > 0) {
+                tables.search(q).draw();
+                return;
+            }
+        }
+        let needle = q.trim().toLowerCase();
+        $('#navpages > li').each(function () {
+            let text = $(this).text().toLowerCase();
+            $(this).toggle(!needle || text.indexOf(needle) !== -1);
+        });
+    });
 
     $('#searchBar').on('keypress', function (e) {
         let txt = $(this).val();

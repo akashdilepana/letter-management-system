@@ -4,58 +4,76 @@
 <html>
     <head>
         <title>RDA - LMS</title>
-        <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600" rel="stylesheet">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         <link rel="stylesheet" type="text/css" href="files/bootstrap/css/bootstrap.min.css">
         <link rel="stylesheet" type="text/css" href="files/icon/feather/css/feather.css">
         <link rel="stylesheet" type="text/css" href="files/css/style_.css">
         <link rel="stylesheet" type="text/css" href="files/css/pages_.css">
         <link rel="stylesheet" type="text/css" href="files/css/waves.min.css">
+        <link rel="stylesheet" type="text/css" href="files/css/frost-theme.css?v=2">
         <meta name="keywords" content="RDA-IT,cms">
         <meta name="author" content="RDA-IT">
         <link rel="icon" href="files/images/favicon.png" type="images/x-icon">
     </head>
-    <body class="" style="background-color: #42a5f5;">
+    <body class="frost-login-body">
         <%@include file="JSPF/loader.jsp" %>
         <section class="login-block">
 
             <div class="container-fluid">
                 <div class="row">
                     <div class="col-sm-12">
-                        <form class="md-float-material form-material">
-                            <div class="text-center">
-                                <img src="files/images/logo.png" width="300" alt="logo.png">
-                            </div>
-                            <div class="auth-box card">
-                                <div class="card-block">
+                        <div class="frost-login-shell">
+                            <form class="md-float-material form-material">
+                                <div class="text-center">
+                                    <div class="frost-login-logo-wrap">
+                                        <img src="files/images/logo.png" width="300" alt="logo.png">
+                                        <span class="frost-login-portal-tag">Letter Management System</span>
+                                    </div>
+                                </div>
+                                <div class="auth-box card">
+                                    <div class="card-block">
 
-                                    <div class="row m-b-20">
-                                        <div class="col-md-12">
-                                            <h3 class="text-center text-danger">**UAT**</h3>
-                                            <h3 class="text-center txt-primary">Sign In</h3>
+                                        <div class="row m-b-10">
+                                            <div class="col-md-12 text-center">
+                                                <span class="frost-uat-pill">**UAT**</span>
+                                                <h3 class="text-center frost-login-title">Welcome Back</h3>
+                                            </div>
                                         </div>
-                                    </div>
 
-                                    <p class="text-muted text-center p-b-5">Sign in with your Computer Login</p>
-                                    <div id="altarea"></div>
-                                    <div class="form-group form-primary">
-                                        <input type="text" id="username" name="user-name" class="form-control" required="">
-                                        <span class="form-bar"></span>
-                                        <label class="float-label">Username</label>
-                                    </div>
-                                    <div class="form-group form-primary">
-                                        <input type="password" id="password" name="password" class="form-control" required="">
-                                        <span class="form-bar"></span>
-                                        <label class="float-label">Password</label>
-                                    </div>
+                                        <p class="text-muted text-center frost-login-sub">Sign in with your Computer Login to continue</p>
+                                        <div id="altarea"></div>
+                                        <div class="form-group form-primary">
+                                            <div class="frost-input-icon-wrap">
+                                                <i class="feather icon-user frost-input-left-icon"></i>
+                                                <input type="text" id="username" name="user-name" class="form-control" placeholder="Enter your username" required="">
+                                            </div>
+                                            <span class="form-bar"></span>
+                                            <label class="float-label" for="username">Username</label>
+                                        </div>
+                                        <div class="form-group form-primary">
+                                            <div class="frost-input-icon-wrap">
+                                                <i class="feather icon-lock frost-input-left-icon"></i>
+                                                <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required="">
+                                                <button type="button" class="frost-pwd-toggle" id="togglePwdBtn" aria-label="Show or hide password">
+                                                    <i class="feather icon-eye"></i>
+                                                </button>
+                                            </div>
+                                            <span class="form-bar"></span>
+                                            <label class="float-label" for="password">Password</label>
+                                        </div>
 
-                                    <div class="row m-t-30">
-                                        <div class="col-md-12">
-                                            <button type="button" id="loginbtn" class="btn btn-primary btn-md btn-block waves-effect text-center m-b-20">LOGIN</button>
+                                        <div class="row m-t-30">
+                                            <div class="col-md-12">
+                                                <button type="button" id="loginbtn" class="btn btn-primary btn-md btn-block waves-effect text-center m-b-20">LOGIN</button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        </form>
+                            </form>
+                            <div class="frost-login-footer-note">Road Development Authority &middot; IS &amp; NM Division</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -121,6 +139,13 @@
                 if (e.which === 13) {
                     $('#loginbtn').click();
                 }
+            });
+
+            $('#togglePwdBtn').on('click', function () {
+                const pwd = $('#password');
+                const isPwd = pwd.attr('type') === 'password';
+                pwd.attr('type', isPwd ? 'text' : 'password');
+                $(this).find('i').toggleClass('icon-eye icon-eye-off');
             });
         </script>
     </body>

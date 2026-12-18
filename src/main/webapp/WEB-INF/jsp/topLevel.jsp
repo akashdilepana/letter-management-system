@@ -22,10 +22,13 @@
                                         <div class="page-body">
 
                                             <div class="row" id="tableSection">
-                                                <div class="col-lg-10 offset-lg-1 col-xl-8 offset-xl-2 col-12">
+                                                <div class="col-12">
                                                     <div class="card">
                                                         <div class="card-header">
-                                                            <h6>Top Level Designations</h6>
+                                                            <div>
+                                                                <h6>Top Level Designations</h6>
+                                                                <p class="frost-card-sub">Manage executive sender and recipient designations</p>
+                                                            </div>
                                                             <div class="card-header-right">
                                                                 <ul class="list-unstyled card-option">
                                                                     <li><i class="feather icon-maximize full-card"></i></li>
@@ -61,10 +64,13 @@
                                             </div>
 
                                             <div class="row" id="formSection" style="display: none">
-                                                <div class="col-lg-8 offset-lg-2 col-12">
+                                                <div class="col-xl-10 offset-xl-1 col-12">
                                                     <div class="card">
                                                         <div class="card-header">
-                                                            <h6>Add Top Level Designation</h6>
+                                                            <div>
+                                                                <h6>Add Top Level Designation</h6>
+                                                                <p class="frost-card-sub">Add or update a top-level designation entry</p>
+                                                            </div>
                                                             <div class="card-header-right">
                                                                 <ul class="list-unstyled card-option">
                                                                     <li><i class="feather icon-x cls-card"></i></li>

@@ -1,73 +1,62 @@
 <%@ page pageEncoding="UTF-8" %>
-<nav class="navbar header-navbar pcoded-header">
-    <div class="navbar-wrapper">
-        <div class="navbar-logo">
-            <a class="mobile-menu" id="mobile-collapse" href="javascript:void(0)">
-                <i class="feather icon-menu"></i>
-            </a>
-            <a href="<%=request.getContextPath()%>/index">
-                <img class="img-fluid" src="files/images/logo.png" alt="RDA - letter management system" style="width: 200px; height: 50px;">
-            </a>
-            <a class="mobile-options">
-                <i class="feather icon-more-horizontal"></i>
-            </a>
+<header class="frost-topbar">
+    <div class="frost-topbar-left">
+        <button type="button" class="frost-icon-btn frost-mobile-toggle" id="frostMobileToggle" aria-label="Toggle navigation">
+            <i class="feather icon-menu"></i>
+        </button>
+
+        <div class="frost-search-pill">
+            <i class="feather icon-search frost-search-icon"></i>
+            <input type="text" id="frostTopSearch" class="frost-search-input" placeholder="Search letters, subjects, users, designations..." autocomplete="off">
         </div>
-        <div class="navbar-container container-fluid">
-            <ul class="nav-left">
-                <li class="header-search">
-                    <!-- <div class="main-search morphsearch-search">
-                        <div class="input-group">
-                            <span class="input-group-addon search-close"><i class="feather icon-x"></i></span>
-                            <input type="text" class="form-control" id="searchBar">
-                            <span class="input-group-addon search-btn"><i class="feather icon-search"></i></span>
-                        </div>
-                    </div> -->
-                </li>
+    </div>
+
+    <div class="frost-topbar-right">
+        <div class="frost-system-pill d-none d-xl-inline-flex">
+            <span class="frost-system-dot"></span>
+            <span>IS &amp; NM &middot; RDA LMS</span>
+        </div>
+
+        <a href="<%=request.getContextPath()%>/index" class="frost-icon-btn" data-toggle="tooltip" data-placement="bottom" title="Dashboard" aria-label="Dashboard">
+            <i class="feather icon-home"></i>
+        </a>
+
+        <a href="javascript:void(0)" onclick="javascript:toggleFullScreen()" class="frost-icon-btn" data-toggle="tooltip" data-placement="bottom" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+            <i class="feather icon-maximize full-screen"></i>
+        </a>
+
+        <a href="<%=request.getContextPath()%>/letters" class="btn btn-primary frost-topbar-cta">
+            <i class="feather icon-plus"></i>
+            <span>Add Letter</span>
+        </a>
+
+        <div class="dropdown frost-user-dropdown">
+            <button type="button" class="frost-user-pill dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <img src="files/images/user.png" alt="My Photo" class="frost-user-pill-avatar">
+                <span class="frost-user-pill-name d-none d-md-inline"><%=session.getAttribute("username") != null ? session.getAttribute("username") : "User"%></span>
+                <i class="feather icon-chevron-down frost-user-pill-caret"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-right frost-dropdown-menu">
                 <li>
-                    <a href="javascript:void(0)" onclick="javascript:toggleFullScreen()">
-                        <i class="feather icon-maximize full-screen"></i>
+                    <a class="frost-dropdown-item" href="#">
+                        <i class="feather icon-settings"></i>
+                        <span>Settings</span>
                     </a>
                 </li>
-            </ul>
-            <%                //if (!Db.isLive) {
-            %>
-            <ul class="nav-left" style="position: absolute; left: 50%; top: 0; height: 100%; margin: 0; transform: translateX(-50%);">
-                <li style="height: 100%; display: flex; align-items: center; padding: 0;">
-                    <h4 class="text-danger" style="margin: 0;"> IS & NM - RDA Letter Management System</h4>
-                    <!-- <i class='fas fa-comments' style='font-size:20px; margin-top: 18px;'></i> -->
+                <li>
+                    <a class="frost-dropdown-item" href="#">
+                        <i class="feather icon-user"></i>
+                        <span>Profile</span>
+                    </a>
                 </li>
-            </ul>
-            <%
-                //}
-            %>
-            <ul class="nav-right">
-                <li class="user-profile header-notification">
-                    <div class="dropdown-primary dropdown">
-                        <div class="dropdown-toggle" data-toggle="dropdown">
-                            <img src="files/images/user.png" class="img-radius" alt="My Photo">
-                            <span><%=session.getAttribute("username")%></span>
-                            <i class="feather icon-chevron-down"></i>
-                        </div>
-                        <ul class="show-notification profile-notification dropdown-menu" data-dropdown-in="fadeIn" data-dropdown-out="fadeOut">
-                            <li>
-                                <a href="#">
-                                    <i class="feather icon-settings"></i> Settings
-                                </a>
-                            </li>
-                            <li>
-                                <a href="#">
-                                    <i class="feather icon-user"></i> Profile
-                                </a>
-                            </li>
-                            <li>
-                                <a href="logout">
-                                    <i class="feather icon-log-out"></i> Logout
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
+                <li class="frost-dropdown-divider"></li>
+                <li>
+                    <a class="frost-dropdown-item frost-dropdown-danger" href="logout">
+                        <i class="feather icon-log-out"></i>
+                        <span>Logout</span>
+                    </a>
                 </li>
             </ul>
         </div>
     </div>
-</nav>
+</header>

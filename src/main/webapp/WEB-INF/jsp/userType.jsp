@@ -24,10 +24,13 @@
                                         <div class="page-body">
 
                                             <div class="row" id="table_sec">
-                                                <div class="col-lg-10 offset-lg-1 col-xl-8 offset-xl-2 col-12">
+                                                <div class="col-12">
                                                     <div class="card">
                                                         <div class="card-header">
-                                                            <h6>User Types</h6>
+                                                            <div>
+                                                                <h6>User Types</h6>
+                                                                <p class="frost-card-sub">Configure user roles and page access permissions</p>
+                                                            </div>
                                                             <div class="card-header-right">
                                                                 <ul class="list-unstyled card-option">
                                                                     <li><i class="feather icon-maximize full-card"></i></li>
@@ -63,10 +66,13 @@
                                             </div>
 
                                             <div class="row" id="detail_sec" style="display: none">
-                                                <div class="col-lg-10 offset-lg-1 col-12">
+                                                <div class="col-12">
                                                     <div class="card">
                                                         <div class="card-header">
-                                                            <h6>Add/Update User Type</h6>
+                                                            <div>
+                                                                <h6>Add/Update User Type</h6>
+                                                                <p class="frost-card-sub">Assign role name and permitted application pages</p>
+                                                            </div>
                                                             <div class="card-header-right">
                                                                 <ul class="list-unstyled card-option">
                                                                     <li><i class="feather icon-x cls-card"></i></li>

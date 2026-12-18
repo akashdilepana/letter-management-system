@@ -5,40 +5,6 @@
         <title>RDA - LMS</title>
         <%@include file="./JSPF/header.jsp" %>
         <link rel="stylesheet" type="text/css" href="files/css/dataTables.searchHighlight.css">
-        <style>
-            #tbll {
-                border: 1px solid #d9e3e5;
-            }
-
-            #tbll thead th {
-                padding: 13px 12px;
-                color: #26474e;
-                /* background-color: lavender;
-                border-bottom: 2px solid #176b70; */
-                font-weight: 600;
-                vertical-align: middle;
-                white-space: nowrap;
-            }
-
-            #tbll tbody > tr.odd > td {
-                background-color: lavender;
-            }
-
-            #tbll tbody > tr.even > td {
-                background-color: #fff;
-            }
-
-            #tbll tbody > tr > td {
-                padding: 12px;
-                border-color: #e1eaec;
-                font-size: 0.92rem;
-                vertical-align: middle;
-            }
-
-            #tbll tbody > tr:not(.child):hover > td {
-                background-color: antiquewhite;
-            }
-        </style>
     </head>
     <body>
         <%@include file="./JSPF/loader.jsp" %>
@@ -56,10 +22,13 @@
                                         <div class="page-body">
 
                                             <div class="row" id="tableSection">
-                                                <div class="col-lg-10 offset-lg-1 col-xl-10 offset-xl-1 col-12">
+                                                <div class="col-12">
                                                     <div class="card">
                                                         <div class="card-header">
-                                                            <h6>Letters</h6>
+                                                            <div>
+                                                                <h6>Letters Register</h6>
+                                                                <p class="frost-card-sub">Manage, search, and update incoming letters and official replies</p>
+                                                            </div>
                                                             <div class="card-header-right">
                                                                 <ul class="list-unstyled card-option">
                                                                     <li><i class="feather icon-maximize full-card"></i></li>
@@ -68,7 +37,7 @@
                                                         </div>
                                                         <div class="card-block p-b-0">
                                                             <div class="table-responsive">
-                                                                <table class="table table-hover table-bordered m-b-0" id="tbll" style="width: 1338px;" >
+                                                                <table class="table table-hover m-b-0" id="tbll" style="width: 100%;" >
                                                                     <thead>
                                                                         <tr>
                                                                             <th>S/N</th>
@@ -98,10 +67,13 @@
                                             </div>
 
                                             <div class="row" id="formSection" style="display: none">
-                                                <div class="col-lg-8 offset-lg-2 col-12">
+                                                <div class="col-xl-10 offset-xl-1 col-12">
                                                     <div class="card">
                                                         <div class="card-header">
-                                                            <h6>Save Letter</h6>
+                                                            <div>
+                                                                <h6>Save Letter</h6>
+                                                                <p class="frost-card-sub">Fill in correspondence details, reply tracking, and official attachments</p>
+                                                            </div>
                                                             <div class="card-header-right">
                                                                 <ul class="list-unstyled card-option">
                                                                     <li><i class="feather icon-x cls-card"></i></li>
