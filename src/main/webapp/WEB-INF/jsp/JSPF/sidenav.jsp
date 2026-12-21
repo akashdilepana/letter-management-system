@@ -3,7 +3,9 @@
 <nav class="pcoded-navbar frost-sidebar" id="frostSidebar" aria-label="Primary Navigation">
     <div class="frost-sidebar-brand">
         <a href="<%=request.getContextPath()%>/index" class="frost-brand-link">
-            <img src="files/images/logo.png" alt="RDA - Letter Management System" class="frost-brand-logo">
+            <span class="frost-brand-logo-box">
+                <img src="files/images/logo.png" alt="RDA - Letter Management System" class="frost-brand-logo">
+            </span>
             <span class="frost-brand-subtitle">Letter Management</span>
         </a>
         <button type="button" class="frost-sidebar-close" id="frostSidebarClose" aria-label="Close navigation">
@@ -17,12 +19,9 @@
     </div>
 
     <div class="frost-sidebar-footer">
-        <div class="frost-sidebar-info-card">
-            <div class="frost-info-badge">
-                <i class="feather icon-shield"></i>
-            </div>
-            <div class="frost-info-title">IS &amp; NM Division</div>
-            <div class="frost-info-desc">Road Development Authority official letter tracking portal.</div>
+        <div class="frost-sidebar-motto">
+            <div class="frost-motto-title">IS &amp; NM Division</div>
+            <div class="frost-motto-desc">Road Development Authority &mdash; Official Correspondence Portal</div>
         </div>
 
         <div class="frost-sidebar-user">

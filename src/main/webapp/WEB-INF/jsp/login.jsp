@@ -6,13 +6,13 @@
         <title>RDA - LMS</title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
         <link rel="stylesheet" type="text/css" href="files/bootstrap/css/bootstrap.min.css">
         <link rel="stylesheet" type="text/css" href="files/icon/feather/css/feather.css">
         <link rel="stylesheet" type="text/css" href="files/css/style_.css">
         <link rel="stylesheet" type="text/css" href="files/css/pages_.css">
         <link rel="stylesheet" type="text/css" href="files/css/waves.min.css">
-        <link rel="stylesheet" type="text/css" href="files/css/frost-theme.css?v=2">
+        <link rel="stylesheet" type="text/css" href="files/css/frost-theme.css?v=4">
         <meta name="keywords" content="RDA-IT,cms">
         <meta name="author" content="RDA-IT">
         <link rel="icon" href="files/images/favicon.png" type="images/x-icon">
@@ -26,19 +26,17 @@
                     <div class="col-sm-12">
                         <div class="frost-login-shell">
                             <form class="md-float-material form-material">
-                                <div class="text-center">
-                                    <div class="frost-login-logo-wrap">
-                                        <img src="files/images/logo.png" width="300" alt="logo.png">
-                                        <span class="frost-login-portal-tag">Letter Management System</span>
-                                    </div>
-                                </div>
                                 <div class="auth-box card">
                                     <div class="card-block">
+                                        <div class="corp-login-brand">
+                                            <img src="files/images/logo.png" width="300" alt="logo.png">
+                                            <span class="frost-login-portal-tag">Letter Management System</span>
+                                        </div>
 
                                         <div class="row m-b-10">
                                             <div class="col-md-12 text-center">
                                                 <span class="frost-uat-pill">**UAT**</span>
-                                                <h3 class="text-center frost-login-title">Welcome Back</h3>
+                                                <h3 class="text-center frost-login-title">Sign In</h3>
                                             </div>
                                         </div>
 

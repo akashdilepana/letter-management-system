@@ -9,7 +9,7 @@
 <link rel="icon" href="files/images/favicon.png" type="images/x-icon">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" type="text/css" href="files/bootstrap/css/bootstrap.min.css">
 <link rel="stylesheet" type="text/css" href="files/icon/themify-icons/themify-icons.css">
 <link rel="stylesheet" type="text/css" href="files/icon/font-awesome/css/font-awesome.min.css">
@@ -33,5 +33,5 @@
 <script src="https://unpkg.com/@popperjs/core@2"></script>
 <script src="https://unpkg.com/tippy.js@6"></script>
 
-<!-- Frost Glass UI Theme -->
-<link rel="stylesheet" type="text/css" href="files/css/frost-theme.css?v=3">
+<!-- Corporate Office Blue Theme -->
+<link rel="stylesheet" type="text/css" href="files/css/frost-theme.css?v=4">
