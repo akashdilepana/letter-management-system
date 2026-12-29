@@ -246,9 +246,13 @@ public class AdminService {
 
     }
 
-    public User saveUser(String name, String username, Integer userType, String email) throws Exception {
+    @Autowired
+    private LoginService loginService;
+
+    public User saveUser(String name, String username, Integer userType, String email, String password) throws Exception {
         User user = new User();
         user.setUsername(username);
+        user.setPasswordHash(loginService.hashPassword(password));
         user.setFull_name(name);
         user.setUserType(AggregateReference.to(userType));
         user.setEmail(email);
@@ -297,13 +301,16 @@ public class AdminService {
 //         return s1;
 //     }
 
-    public User updateUser(Integer id, String name, String username, Integer userType, String email) throws Exception {
+    public User updateUser(Integer id, String name, String username, Integer userType, String email, String password) throws Exception {
 
         User user = userRepo.findById(id).get();
         user.setUsername(username);
         user.setFull_name(name);
         user.setUserType(AggregateReference.to(userType));
         user.setEmail(email);
+        if (!password.isEmpty()) {
+            user.setPasswordHash(loginService.hashPassword(password));
+        }
         user = userRepo.save(user);
         return user;
     }

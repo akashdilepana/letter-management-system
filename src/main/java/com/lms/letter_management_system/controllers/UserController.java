@@ -4,15 +4,15 @@
  */
 package com.lms.letter_management_system.controllers;
 
-import com.lms.letter_management_system.service.UserService;
 import com.lms.letter_management_system.model.User;
-import java.util.List;
-import java.util.Map;
+import com.lms.letter_management_system.service.AdminService;
+import com.lms.letter_management_system.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -25,6 +25,9 @@ public class UserController {
 
     @Autowired
     UserService serv;
+
+    @Autowired
+    AdminService adminService;
 
     @GetMapping
     public Iterable<User> getAllUsers() {
@@ -40,13 +43,10 @@ public class UserController {
         return serv.getUserById(id);
     }
 
-    @GetMapping("/save")
-    public User getUser(String username, String name, Integer utype) {
-        User user = new User();
-        user.setFull_name(name);
-        user.setUsername(username);
-        user.setUserType(AggregateReference.to(utype));
-        return serv.saveUser(user);
+    @PostMapping("/save")
+    public User saveUser(@RequestParam String username, @RequestParam String name, @RequestParam Integer utype,
+            @RequestParam String email, @RequestParam String password) throws Exception {
+        return adminService.saveUser(name, username, utype, email, password);
     }
 
 }

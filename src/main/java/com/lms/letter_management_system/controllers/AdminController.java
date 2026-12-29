@@ -169,16 +169,19 @@ public class AdminController {
     }
 
     @PostMapping("/save-user")
-    public ResponseEntity<CommonResponse> saveUser(@RequestParam String username, @RequestParam String name, @RequestParam Integer type,@RequestParam String email) throws Exception {
-        service.saveUser(name, username, type,email);
+    public ResponseEntity<CommonResponse> saveUser(@RequestParam String username, @RequestParam String name,
+            @RequestParam Integer type, @RequestParam String email, @RequestParam String password) throws Exception {
+        service.saveUser(name, username, type, email, password);
         CommonResponse response = new CommonResponse("Success!", 200);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     
     @PostMapping("/update-user")
-    public ResponseEntity<CommonResponse> saveUser(@RequestParam Integer id, @RequestParam String username, @RequestParam String name, @RequestParam Integer type,@RequestParam String email) throws Exception {
-        service.updateUser(id, name, username, type,email);
+    public ResponseEntity<CommonResponse> updateUser(@RequestParam Integer id, @RequestParam String username,
+            @RequestParam String name, @RequestParam Integer type, @RequestParam String email,
+            @RequestParam(defaultValue = "") String password) throws Exception {
+        service.updateUser(id, name, username, type, email, password);
         CommonResponse response = new CommonResponse("Success!", 200);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }

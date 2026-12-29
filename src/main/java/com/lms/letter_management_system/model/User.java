@@ -1,6 +1,7 @@
 package com.lms.letter_management_system.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.Date;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
@@ -26,6 +27,9 @@ public class User {
   @Id
   private Integer id;
   private String username;
+  @JsonIgnore
+  @ToString.Exclude
+  private String passwordHash;
   private String full_name;
   private String email;
   private AggregateReference<UserType, Integer> userType;

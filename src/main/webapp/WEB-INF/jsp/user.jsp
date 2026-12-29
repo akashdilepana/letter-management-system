@@ -107,7 +107,15 @@
                                                                             <div class="form-group">
                                                                                 <label for="user_type">User Type<span class="text-danger">*</span></label>
                                                                                 <select id="user_type" name="user_type" class="" required autocomplete="off">
+                                                                                    <option value="" data-placeholder="true"></option>
                                                                                 </select>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-lg-6 col-12">
+                                                                            <div class="form-group">
+                                                                                <label for="user_password">Password</label>
+                                                                                <input id="user_password" type="password" class="form-control" autocomplete="new-password" aria-describedby="user_password_help">
+                                                                                <small id="user_password_help" class="form-text text-muted"></small>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -209,6 +217,7 @@
             $('#addUserBtn').click(function () {
                 $('#saveBtn').data('mode', 'save');
                 $('#saveBtn').html('<i class="icon feather icon-save"></i>Save');
+                $('#user_password_help').text('Use at least 12 characters.');
                 clearForm();
                 $('#tableSection').hide();
                 $('#formSection').fadeIn();
@@ -219,14 +228,7 @@
             });
             function clearForm() {
                 $('#formSection').find('input[type!=search]').val('');
-                $('#formSection').find('select').each(function () {
-                    if ($(this).data('select')) {
-                        if ($(this).data('select').ajax) {
-                            $(this).data('select').data.data = [];
-                        }
-                        $(this).data('select').set('');
-                    }
-                });
+                user_type.set('');
             }
 
             $('#uimguploadbtn').find('a').click(function () {
@@ -234,7 +236,7 @@
             });
             var user_type = new SlimSelect({
                 select: '#user_type',
-                placeholder: "Select a Usertype",
+                placeholder: "Select a user type",
                 searchHighlight: true,
 
                 ajax: function (search, callback) {
@@ -264,6 +266,7 @@
                             }
                             $('#saveBtn').data('mode', 'update');
                             $('#saveBtn').html('<i class="icon feather icon-save"></i>Update');
+                            $('#user_password_help').text('Leave blank to keep the current password. A new password needs at least 12 characters.');
                             $('#saveBtn').data('id', id);
                             $('#formSection').fadeIn();
                             $('#tableSection').hide();
@@ -301,8 +304,9 @@
 //                    Swal.fire("Empty employeeNumber!", "Please Enter Employee number!", "warning");
 //                    return;
 //                }
-                if ($('#user_type').val() === null) {
-                    Swal.fire("UserType not Selected!", "Please Select a UserType!", "warning");
+                const userTypeId = user_type.selected();
+                if (!userTypeId) {
+                    Swal.fire("User type required", "Select a user type before saving.", "warning");
                     return;
                 }
 //                if ($('#user_designation').val() === null) {
@@ -311,7 +315,13 @@
 //                }
                 
 
-                let mode = $('#saveBtn').data('mode');
+                const mode = $('#saveBtn').data('mode');
+                const password = $('#user_password').val();
+                if ((mode !== 'update' || password !== '') && (password.length < 12 || !password.trim()
+                        || new TextEncoder().encode(password).length > 72)) {
+                    Swal.fire('Password required', 'Use at least 12 characters and at most 72 UTF-8 bytes.', 'warning');
+                    return;
+                }
 
                 const formData = new FormData();
                 if (mode === 'update') {
@@ -319,8 +329,9 @@
                 }
                 formData.append('name', $('#name').val().trim());
                 formData.append('username', $('#username').val().trim());
-                formData.append('type', $('#user_type').val());
+                formData.append('type', userTypeId);
                 formData.append('email', $('#email').val().trim());
+                formData.append('password', password);
 
                 Swal.fire({
                     title: 'Are you sure?',
@@ -352,7 +363,7 @@
                         if (result.value.status !== 200) {
                             Swal.fire('Error!', result.value.msg, 'error');
                         } else {
-                            Swal.fire('Successfull!', 'User has been updated.', 'success');
+                            Swal.fire('Success!', mode === 'update' ? 'User has been updated.' : 'User has been created.', 'success');
                             dtable.ajax.reload();
                             $('#formSection').hide();
                             $('#tableSection').fadeIn();
