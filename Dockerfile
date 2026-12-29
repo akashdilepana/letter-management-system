@@ -5,6 +5,7 @@ WORKDIR /app
 
 COPY pom.xml .
 COPY src ./src
+COPY database/local-setup.sql database/letters.sql ./database/
 
 RUN mvn clean package -DskipTests
 
