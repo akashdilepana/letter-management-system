@@ -95,7 +95,7 @@ public class SecurityFilter extends OncePerRequestFilter {
                 SELECT EXISTS (
                     SELECT 1 FROM users u JOIN user_type ut ON ut.id = u.user_type
                     WHERE u.id = ? AND u.status = 'active' AND ut.status = 'active'
-                          AND BINARY u.password_hash = BINARY ?
+                          AND u.password_hash = ?
                 )
                 """, Boolean.class, userId, passwordHash));
     }
@@ -106,7 +106,7 @@ public class SecurityFilter extends OncePerRequestFilter {
                     SELECT 1 FROM pages p JOIN users u ON u.id = ? JOIN user_type ut ON ut.id = u.user_type
                     WHERE (p.url = ? OR p.url = SUBSTRING(?, 2)) AND p.status = 'active'
                           AND u.status = 'active' AND ut.status = 'active'
-                          AND JSON_CONTAINS(ut.pages, CAST(p.id AS JSON))
+                          AND CAST(ut.pages AS jsonb) @> jsonb_build_array(p.id)
                 )
                 """, Boolean.class, userId, page, page));
     }

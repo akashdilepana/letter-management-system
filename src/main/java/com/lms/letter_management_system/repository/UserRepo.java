@@ -11,15 +11,16 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface UserRepo extends CrudRepository<User, Integer> {
 
-    @Query("SELECT `id` FROM `users` WHERE `username`=:username")
+    @Query("SELECT id FROM users WHERE lower(username) = lower(:username)")
     Integer getUserDetailsByUsername(@Param("username") String username);
     
-    @Query("SELECT `full_name` FROM `users` WHERE `id`=:id")
+    @Query("SELECT full_name FROM users WHERE id=:id")
     String findEmpById(@Param("id") Integer id);
 
-    @Query("select `id` as `value`,`full_name` as `text` from `users` where `full_name` like :search order by `full_name` limit 20")
+    @Query("select id as value,full_name as text from users where full_name ILIKE :search order by full_name limit 20")
     Iterable<SlimSelectDTO> getIdAndName(@Param("search") String search);
 
-    Optional<User> findByUsername(String username);
+    @Query("SELECT * FROM users WHERE lower(username) = lower(:username)")
+    Optional<User> findByUsername(@Param("username") String username);
 
 }

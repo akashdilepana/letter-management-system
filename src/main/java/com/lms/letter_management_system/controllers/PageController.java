@@ -36,9 +36,8 @@ public class PageController {
     @GetMapping("/pages")
     @ResponseBody
     public String getPages(HttpSession session) {
-//        return ser.getPagesForUser(2 + "");
         Integer uid = (Integer) session.getAttribute("uid");
-        return ser.getPagesForUser(uid.toString());
+        return ser.getPagesForUser(uid);
     }
 
     @Autowired

@@ -55,7 +55,7 @@ public class LetterService {
         long total = jdbc.queryForObject("SELECT COUNT(*)" + from, Long.class);
         String term = request.getSearch() == null ? "" : request.getSearch().getValue();
         String where = term == null || term.isBlank() ? "" : " WHERE CONCAT_WS(' ', l.id, l.letter_my_no, "
-                + "l.subject, recipient.name, sender.name) LIKE ?";
+                + "l.subject, recipient.name, sender.name) ILIKE ?";
         Object[] searchArgs = where.isEmpty() ? new Object[0] : new Object[]{"%" + term.trim() + "%"};
         long filtered = where.isEmpty() ? total : jdbc.queryForObject("SELECT COUNT(*)" + from + where, Long.class, searchArgs);
 
@@ -72,9 +72,9 @@ public class LetterService {
 
         int start = Math.max(0, request.getStart());
         int length = request.getLength() <= 0 ? 10 : Math.min(request.getLength(), 500);
-        String sql = "SELECT l.id, CAST(l.id AS CHAR) AS sno, l.letter_date AS letter_date, "
+        String sql = "SELECT l.id, CAST(l.id AS text) AS sno, l.letter_date AS letter_date, "
                 + "recipient.name AS address_to, sender.name AS sent_by, l.subject, "
-                + "l.letter_my_no, l.reply_letter_my_no, IF(l.reply_required, 'Yes', 'No') AS reply, "
+                + "l.letter_my_no, l.reply_letter_my_no, CASE WHEN l.reply_required THEN 'Yes' ELSE 'No' END AS reply, "
                 + "CASE WHEN l.reply_file_path IS NOT NULL THEN 'Replied' "
                 + "ELSE 'Not Replied' END AS reply_status"
                 + from + where + orderBy + " LIMIT ? OFFSET ?";
@@ -108,21 +108,21 @@ public class LetterService {
     public Iterable<SlimSelectDTO> searchDivisions(String search) {
         String value = search == null ? "%" : "%" + search.trim() + "%";
         return jdbc.query("SELECT id AS value, name AS text FROM division_level_designation "
-                        + "WHERE name LIKE ? ORDER BY name LIMIT 20",
+                        + "WHERE name ILIKE ? ORDER BY name LIMIT 20",
                 (rs, rowNum) -> new SlimSelectDTO(String.valueOf(rs.getInt("value")), rs.getString("text")), value);
     }
 
     public Iterable<SlimSelectDTO> searchUsers(String search) {
         String term = "%" + (search == null ? "" : search.trim()) + "%";
         return jdbc.query("SELECT id AS value, full_name AS text FROM users "
-                        + "WHERE status='active' AND full_name LIKE ? ORDER BY full_name LIMIT 30",
+                        + "WHERE status='active' AND full_name ILIKE ? ORDER BY full_name LIMIT 30",
                 (rs, rowNum) -> new SlimSelectDTO(String.valueOf(rs.getInt("value")), rs.getString("text")), term);
     }
 
     public LetterCounts getLetterCounts() {
         return jdbc.queryForObject("SELECT COUNT(*) AS all_letters, "
-                        + "COALESCE(SUM(reply_file_path IS NOT NULL), 0) AS replied_letters, "
-                        + "COALESCE(SUM(reply_file_path IS NULL), 0) AS not_replied_letters FROM letters",
+                        + "COUNT(reply_file_path) AS replied_letters, "
+                        + "COUNT(*) FILTER (WHERE reply_file_path IS NULL) AS not_replied_letters FROM letters",
                 (rs, rowNum) -> new LetterCounts(rs.getLong("all_letters"),
                         rs.getLong("replied_letters"), rs.getLong("not_replied_letters")));
     }
@@ -139,23 +139,23 @@ public class LetterService {
         String dateCondition;
         if ("day".equals(period)) {
             bucketCount = 24;
-            bucketExpression = "HOUR(ent_on)";
+            bucketExpression = "EXTRACT(HOUR FROM ent_on)";
             dateCondition = "DATE(ent_on)=CURRENT_DATE";
             for (int hour = 0; hour < bucketCount; hour++) {
                 labels.add(String.format("%02d:00", hour));
             }
         } else if ("week".equals(period)) {
             bucketCount = 7;
-            bucketExpression = "WEEKDAY(ent_on)";
-            dateCondition = "YEARWEEK(ent_on, 1)=YEARWEEK(CURRENT_DATE, 1)";
+            bucketExpression = "EXTRACT(ISODOW FROM ent_on) - 1";
+            dateCondition = "ent_on >= date_trunc('week', CURRENT_DATE) AND ent_on < date_trunc('week', CURRENT_DATE) + INTERVAL '1 week'";
             LocalDate monday = today.minusDays(today.getDayOfWeek().getValue() - 1L);
             for (int day = 0; day < bucketCount; day++) {
                 labels.add(monday.plusDays(day).format(WEEK_LABEL_FORMAT));
             }
         } else {
             bucketCount = today.lengthOfMonth();
-            bucketExpression = "DAYOFMONTH(ent_on)-1";
-            dateCondition = "YEAR(ent_on)=YEAR(CURRENT_DATE) AND MONTH(ent_on)=MONTH(CURRENT_DATE)";
+            bucketExpression = "EXTRACT(DAY FROM ent_on) - 1";
+            dateCondition = "ent_on >= date_trunc('month', CURRENT_DATE) AND ent_on < date_trunc('month', CURRENT_DATE) + INTERVAL '1 month'";
             for (int day = 1; day <= bucketCount; day++) {
                 labels.add(String.valueOf(day));
             }
@@ -165,8 +165,8 @@ public class LetterService {
         long[] replied = new long[bucketCount];
         long[] notReplied = new long[bucketCount];
         String sql = "SELECT " + bucketExpression + " AS bucket, COUNT(*) AS all_count, "
-                + "COALESCE(SUM(reply_file_path IS NOT NULL),0) AS replied_count, "
-                + "COALESCE(SUM(reply_file_path IS NULL),0) AS not_replied_count FROM letters WHERE "
+                + "COUNT(reply_file_path) AS replied_count, "
+                + "COUNT(*) FILTER (WHERE reply_file_path IS NULL) AS not_replied_count FROM letters WHERE "
                 + dateCondition + " GROUP BY bucket ORDER BY bucket";
         final int numberOfBuckets = bucketCount;
         jdbc.query(sql, rs -> {
@@ -186,7 +186,7 @@ public class LetterService {
     }
 
     public LetterDetails getLetterDetails(Integer id) {
-        String sql = "SELECT l.id, CAST(l.id AS CHAR) AS sno, l.letter_date, l.document_date, "
+        String sql = "SELECT l.id, CAST(l.id AS text) AS sno, l.letter_date, l.document_date, "
                 + "l.letter_my_no, l.address_to_id, l.sent_by_id, recipient.name AS address_to, sender.name AS sent_by, l.subject, "
                 + "l.reply_required, l.reply_letter_my_no, l.reply_date, l.status, "
                 + "l.letter_file_path, l.reply_file_path "
@@ -261,15 +261,14 @@ public class LetterService {
             String replyPath = replyRequired ? storeFile(replyFile, storedFiles) : null;
             Integer actorId = auditorAware.getCurrentAuditor().orElse(null);
 
-            jdbc.update("INSERT INTO letters (letter_date, address_to_id, sent_by_id, subject, "
+            Integer letterId = jdbc.queryForObject("INSERT INTO letters (letter_date, address_to_id, sent_by_id, subject, "
                             + "letter_my_no, document_date, reply_required, reply_letter_my_no, "
                     + "reply_date, letter_file_path, reply_file_path, status, ent_by, mod_by) "
-                            + "VALUES (CURRENT_DATE, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?)",
-                    addressToId, sentById, subject.trim(), letterMyNo.trim(), documentDate,
+                            + "VALUES (CURRENT_DATE, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?) RETURNING id",
+                    Integer.class, addressToId, sentById, subject.trim(), letterMyNo.trim(), parseDate(documentDate),
                     replyRequired, replyRequired ? blankToNull(replyLetterMyNo) : null,
-                    replyRequired ? blankToNull(replyDate) : null,
+                    replyRequired ? parseDate(replyDate) : null,
                     letterPath, replyPath, actorId, actorId);
-            Integer letterId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Integer.class);
 
             if (actionTakenBy != null) {
                 for (Integer userId : actionTakenBy.stream().filter(id -> id != null).distinct().toList()) {
@@ -302,9 +301,9 @@ public class LetterService {
         try {
             String filePath = storeFile(replyFile, storedFiles);
             int updated = jdbc.update("UPDATE letters SET reply_letter_my_no=?, reply_date=?, "
-                            + "reply_file_path=?, mod_by=? WHERE id=? AND reply_required=TRUE "
+                            + "reply_file_path=?, mod_by=?, mod_on=CURRENT_TIMESTAMP WHERE id=? AND reply_required=TRUE "
                             + "AND reply_file_path IS NULL",
-                    replyLetterMyNo.trim(), blankToNull(replyDate), filePath,
+                    replyLetterMyNo.trim(), parseDate(replyDate), filePath,
                     auditorAware.getCurrentAuditor().orElse(null), letterId);
             if (updated == 0) {
                 throw new IllegalArgumentException("This letter does not need a reply or its reply has already been saved.");
@@ -341,7 +340,7 @@ public class LetterService {
             if (replyFile == null || replyFile.isEmpty()) {
                 throw new IllegalArgumentException("Please upload the reply letter file.");
             }
-            int markedRequired = jdbc.update("UPDATE letters SET reply_required=TRUE WHERE id=? AND reply_file_path IS NULL", letterId);
+            int markedRequired = jdbc.update("UPDATE letters SET reply_required=TRUE, mod_on=CURRENT_TIMESTAMP WHERE id=? AND reply_file_path IS NULL", letterId);
             if (markedRequired == 0) {
                 throw new IllegalArgumentException("This letter is missing or its reply has already been saved.");
             }
@@ -350,7 +349,7 @@ public class LetterService {
         }
 
         int updated = jdbc.update("UPDATE letters SET reply_required=FALSE, reply_letter_my_no=NULL, "
-                        + "reply_date=NULL, mod_by=? WHERE id=? AND reply_file_path IS NULL",
+                        + "reply_date=NULL, mod_by=?, mod_on=CURRENT_TIMESTAMP WHERE id=? AND reply_file_path IS NULL",
                 auditorAware.getCurrentAuditor().orElse(null), letterId);
         if (updated == 0) {
             throw new IllegalArgumentException("This letter is missing or its reply has already been saved.");
@@ -382,6 +381,10 @@ public class LetterService {
         file.transferTo(target);
         storedFiles.add(target);
         return uploadRoot.relativize(target).toString().replace('\\', '/');
+    }
+
+    private LocalDate parseDate(String value) {
+        return value == null || value.isBlank() ? null : LocalDate.parse(value.trim());
     }
 
     private String blankToNull(String value) {

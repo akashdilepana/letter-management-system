@@ -79,11 +79,14 @@ public class AdminService {
     private DataTableRepo<DivisionLvlDesDataTable> DivisionLvlDesDt;
 
     public DataTablesResponse<DesignationDataTable> getDesignations(DataTableRequest param) throws Exception {
-        return TopLvlDesDt.getData(DesignationDataTable.class, param, "select `id`,`name`,(select `username` from `users` where `id`=t.`mod_by`) as `ModBy`,`mod_on`,`status` FROM `top_level_designation` t WHERE true");
+        return TopLvlDesDt.getData(DesignationDataTable.class, param, "SELECT t.id, t.name, u.username AS mod_by, t.mod_on, t.status "
+                + "FROM top_level_designation t LEFT JOIN users u ON u.id = t.mod_by", 5);
     }
 
     public DataTablesResponse<UserDataTable> getUsers(DataTableRequest param) throws Exception {
-        return userDt.getData(UserDataTable.class, param, "SELECT `id`,`username`,`full_name`,(select `name` from `user_type` where `id`=u.`user_type`) as `userType`,`status` FROM `users` u WHERE true ");
+        return userDt.getData(UserDataTable.class, param, "SELECT u.id, u.username, u.full_name, t.name AS user_type, "
+                + "editor.username AS mod_by, u.mod_on, u.status FROM users u "
+                + "LEFT JOIN user_type t ON t.id = u.user_type LEFT JOIN users editor ON editor.id = u.mod_by", 7);
     }
 
     public User getUser(Integer id) throws Exception {
@@ -134,7 +137,8 @@ public class AdminService {
     //division level designation
 
     public DataTablesResponse<DivisionLvlDesDataTable> getDivisionLvlDes(DataTableRequest param) throws Exception {
-        return DivisionLvlDesDt.getData(DivisionLvlDesDataTable.class, param, "select `id`,`name`,(select `username` from `users` where `id`=t.`mod_by`) as `ModBy`,`mod_on`,`status` FROM `division_level_designation` t WHERE true");
+        return DivisionLvlDesDt.getData(DivisionLvlDesDataTable.class, param, "SELECT t.id, t.name, u.username AS mod_by, t.mod_on, t.status "
+                + "FROM division_level_designation t LEFT JOIN users u ON u.id = t.mod_by", 5);
     }
 
     public DivisionLvlDes getDivisionLvlDes(Integer id) throws Exception {
@@ -192,11 +196,13 @@ public class AdminService {
 //     }
 
     public DataTablesResponse<UserTypeDataTable> getLetters(DataTableRequest param) throws Exception {
-        return userTypeDt.getData(UserTypeDataTable.class, param, "SELECT `id`,`name`,(SELECT `username` FROM `users` WHERE `id`=u.`mod_by`) AS `mod_by`,`mod_on`,`status` FROM `user_type` u WHERE TRUE ");
+        return userTypeDt.getData(UserTypeDataTable.class, param, "SELECT t.id, t.name, u.username AS mod_by, t.mod_on, t.status "
+                + "FROM user_type t LEFT JOIN users u ON u.id = t.mod_by", 5);
     }
 
     public DataTablesResponse<UserTypeDataTable> getUserType(DataTableRequest param) throws Exception {
-        return userTypeDt.getData(UserTypeDataTable.class, param, "SELECT `id`,`name`,(SELECT `username` FROM `users` WHERE `id`=u.`mod_by`) AS `mod_by`,`mod_on`,`status` FROM `user_type` u WHERE TRUE ");
+        return userTypeDt.getData(UserTypeDataTable.class, param, "SELECT t.id, t.name, u.username AS mod_by, t.mod_on, t.status "
+                + "FROM user_type t LEFT JOIN users u ON u.id = t.mod_by", 5);
     }
 
     public GetPagesDTO getPage() {

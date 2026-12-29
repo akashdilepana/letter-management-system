@@ -18,11 +18,7 @@ public class PageService {
     @Autowired
     PageRepo repo;
 
-    public String getPagesForUser(String userId) {
-        // Get pages for the user
-        String pages = repo.getAllPages(userId);
-//        System.out.println(pages);
-
-        return pages;
+    public String getPagesForUser(Integer userId) {
+        return repo.getAllPages(userId);
     }
 }
